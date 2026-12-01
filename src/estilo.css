@@ -99,6 +99,10 @@ aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .acao h2 { font-size: 1.2rem; }
 
 .cortina { position: fixed; inset: 0; z-index: 50; background: #0e2346f2; color: #fff; overflow: hidden auto; display: grid; }
+.popup-casa-cortina { z-index: 60; padding: 18px; place-items: center; background: transparent; }
+.popup-casa { width: min(460px, 100%); margin: 0; gap: 1rem; color: var(--tinta); text-align: center; box-shadow: 0 12px 40px #16325c33; }
+.popup-casa h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
+.popup-casa .nome-da-casa { font-weight: 800; }
 .palco { margin: auto; width: min(720px, 100%); padding: 18px; display: grid; gap: 14px; justify-items: center; text-align: center; }
 .palco h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
 .contagem { font-size: 1.05rem; max-width: 50ch; }
@@ -134,11 +138,13 @@ aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .medidor { position: relative; width: min(460px, 100%); height: 64px; border-radius: 10px; margin: 24px 0; display: grid; place-items: center; background: linear-gradient(90deg, var(--ruim) 28%, var(--ouro) 28% 43%, #2bb673 43% 57%, var(--ouro) 57% 72%, var(--ruim) 72%); }
 .medidor i { position: absolute; left: 0; top: -12px; bottom: -12px; width: 8px; margin-left: -4px; background: #fff; border-radius: 4px; box-shadow: 0 0 0 3px var(--tinta); } .medidor span { font-size: 34px; }
 
-.placar { min-height: 100dvh; max-width: 680px; margin: auto; padding: 2rem 1.25rem; display: grid; gap: 1.4rem; align-content: center; justify-items: center; text-align: center; }
+.placar { min-height: 100dvh; max-width: 1080px; margin: auto; padding: 2rem 1.25rem; display: grid; gap: 1.4rem; align-content: center; justify-items: center; text-align: center; }
 .placar h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
 .placar ol { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; gap: 10px; }
 .placar li { display: flex; align-items: center; gap: .8rem; background: #fff; border-radius: 12px; padding: .9rem 1rem; text-align: left; } .placar li:first-child { border: 4px solid var(--ouro); }
 .lugar, .total { font: 1.3rem var(--display); white-space: nowrap; }
+.mapa-final { width: 100%; padding: 10px; border-radius: 12px; background: #ffffff66; overflow-x: auto; }
+.mapa-final .tabuleiro { min-width: 660px; }
 
 @media (max-width: 980px) {
   .area { grid-template-columns: minmax(0, 1fr); }

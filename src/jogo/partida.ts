@@ -3,10 +3,11 @@ import { ITENS, ITENS_DO_JOGO } from "./itens";
 import { criarJogador, gastarItem, patrimonio, type Jogador } from "./jogador";
 import { COM_FACULDADE, SEM_FACULDADE } from "./profissoes";
 import {
-  CUSTO_DA_FACULDADE, CUSTO_POR_FILHO, MAIOR_NUMERO_DA_ROLETA, MAXIMO_DE_CARTAS_DE_CADA_TIPO,
+  CUSTO_DA_FACULDADE, CUSTO_POR_FILHO, MAIOR_NUMERO_DA_ROLETA,
+  MAXIMO_DE_CARTAS_NO_ENVELOPE, MINIMO_DE_CARTAS_NO_ENVELOPE,
   MULTIPLICADORES_DA_SEQUENCIA, PREMIO_DA_APOSENTADORIA, PRESENTE_DE_CASAMENTO, reais,
 } from "./regras";
-import { CASAS, ULTIMA_POSICAO } from "./tabuleiro";
+import { CASAS, type Casa, ULTIMA_POSICAO } from "./tabuleiro";
 
 export type Fase =
   | "roleta" | "girando" | "andando" | "casa"
@@ -24,6 +25,9 @@ export interface Estado {
   semente: number;
   fase: Fase;
   jogadores: Jogador[];
+  casas: Casa[];
+  casasReveladas: boolean[];
+  tamanhoEnvelope: number;
   vez: number;
   numero: number;
   giros: number;
@@ -95,9 +99,13 @@ export interface Inscricao { nome: string; faculdade: boolean }
 export function criarPartida(inscricoes: Inscricao[], semente = Date.now() | 0): Estado {
   const e: Estado = {
     semente, fase: "roleta", jogadores: inscricoes.map((i, id) => criarJogador(id, i.nome)),
+    casas: [], casasReveladas: [], tamanhoEnvelope: 0,
     vez: 0, numero: 1, giros: 0, passos: 0, mensagens: [], aviso: "", envelope: [], espiando: false,
     jogada: null, sequencia: 0, jogaDeNovo: false, cofres: [],
   };
+  e.casas = criarTabuleiro(e);
+  e.casasReveladas = e.casas.map(() => false);
+  e.tamanhoEnvelope = inteiro(e, MINIMO_DE_CARTAS_NO_ENVELOPE, MAXIMO_DE_CARTAS_NO_ENVELOPE);
   inscricoes.forEach((i, id) => {
     const j = e.jogadores[id];
     if (i.faculdade) {
@@ -119,14 +127,35 @@ function contratar(e: Estado, j: Jogador): string {
 }
 
 function recarregar(e: Estado): void {
-  const sortear = (tipo: TipoDeCarta) =>
-    embaralhar(e, CARTAS.filter((c) => c.tipo === tipo)).slice(0, inteiro(e, 1, MAXIMO_DE_CARTAS_DE_CADA_TIPO));
-  e.envelope = embaralhar(e, [...sortear("boa"), ...sortear("ruim")]).map((c: Carta) => c.id);
+  const boas = Math.ceil(e.tamanhoEnvelope / 2);
+  const ruins = e.tamanhoEnvelope - boas;
+  const sortear = (tipo: TipoDeCarta, quantidade: number) =>
+    embaralhar(e, CARTAS.filter((c) => c.tipo === tipo)).slice(0, quantidade);
+  e.envelope = embaralhar(e, [...sortear("boa", boas), ...sortear("ruim", ruins)]).map((c: Carta) => c.id);
+}
+
+function criarTabuleiro(e: Estado): Casa[] {
+  const inicio = CASAS[0];
+  const fim = CASAS[CASAS.length - 1];
+  const interiores = CASAS.slice(1, -1);
+  const destinos = interiores.filter((casa) => casa.tipo === "destino");
+  const outras = interiores.filter((casa) => casa.tipo !== "destino");
+  const quantidadeDestinos = inteiro(e, 6, destinos.length);
+  const destino = destinos[0];
+  const extras = Array.from({ length: destinos.length - quantidadeDestinos }, () =>
+    outras[inteiro(e, 0, outras.length - 1)],
+  );
+  const casas = embaralhar(e, [
+    ...outras,
+    ...extras,
+    ...Array.from({ length: quantidadeDestinos }, () => destino),
+  ]);
+  return [inicio, ...casas, fim];
 }
 
 function aplicarCasa(e: Estado): void {
   const j = jogadorDaVez(e);
-  const casa = CASAS[j.posicao];
+  const casa = e.casas[j.posicao];
   const diga = (texto: string) => e.mensagens.push(texto);
   e.fase = "casa";
 
@@ -204,6 +233,7 @@ function passarAVez(e: Estado): void {
   e.jogada = null;
   if (e.jogadores.every((j) => j.aposentado)) {
     e.fase = "fim";
+    e.casasReveladas = e.casas.map(() => true);
     return;
   }
   e.fase = "roleta";
@@ -247,11 +277,14 @@ export function reduzir(anterior: Estado, acao: Acao): Estado {
       const j = jogadorDaVez(e);
       j.posicao = Math.min(j.posicao + 1, ULTIMA_POSICAO);
       e.passos = j.posicao === ULTIMA_POSICAO ? 0 : e.passos - 1;
-      if (CASAS[j.posicao].tipo === "pagamento") {
+      if (e.casas[j.posicao].tipo === "pagamento") {
         j.dinheiro += j.salario;
         e.mensagens.push(`Dia de pagamento: ${reais(j.salario)} na conta.`);
       }
-      if (e.passos === 0) aplicarCasa(e);
+      if (e.passos === 0) {
+        e.casasReveladas[j.posicao] = true;
+        aplicarCasa(e);
+      }
       return e;
     }
 

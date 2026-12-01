@@ -4,7 +4,7 @@ import { Mesa } from "./componentes/Mesa";
 import { Placar } from "./componentes/Placar";
 import { criarPartida, reduzir, type Acao, type Estado } from "./jogo/partida";
 
-const CHAVE = "envelope-do-destino:v2";
+const CHAVE = "envelope-do-destino:v3";
 
 type AcaoDoApp = Acao | { tipo: "COMECAR"; partida: Estado } | { tipo: "SAIR" };
 
