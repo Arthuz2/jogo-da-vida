@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { contagem, jogadorDaVez, type Acao, type Estado } from "../jogo/partida";
-import { CASAS } from "../jogo/tabuleiro";
 import { silenciar, tocar } from "../som";
 import { Envelope } from "./Envelope";
 import { Painel } from "./Painel";
@@ -15,7 +14,7 @@ export function Mesa({ estado, agir, aoSair }: Props) {
   const [mudo, setMudo] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const jogador = jogadorDaVez(estado);
-  const casa = CASAS[jogador.posicao];
+  const casa = estado.casas[jogador.posicao];
   const noEnvelope = ["envelope", "revelada", "desafio", "resultado"].includes(fase);
 
   useEffect(() => {
@@ -53,29 +52,33 @@ export function Mesa({ estado, agir, aoSair }: Props) {
           <section className="controle" aria-live="polite">
             <Roleta numero={estado.numero} giros={estado.giros} />
             <div className="acao">
-              {fase === "casa" ? (
-                <motion.div key="casa" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-                  <h2>{casa.emoji} {casa.texto}</h2>
-                  {estado.mensagens.length
-                    ? estado.mensagens.map((m, i) => <p key={i}>{m}</p>)
-                    : <p>Nada aconteceu por aqui.</p>}
-                  <button className="botao" autoFocus onClick={() => agir({ tipo: "CONTINUAR" })}>Continuar</button>
-                </motion.div>
-              ) : (
-                <>
-                  <h2>Vez de {jogador.nome}</h2>
-                  {estado.aviso && <p>{estado.aviso}</p>}
-                  {fase === "andando" && <p>Andando… faltam {passos}.</p>}
-                  <button className="botao" disabled={fase !== "roleta"}
-                    onClick={() => { tocar("clique"); agir({ tipo: "GIRAR" }); }}>
-                    {fase === "girando" ? "Girando…" : "Girar a roleta"}
-                  </button>
-                </>
-              )}
+              <h2>Vez de {jogador.nome}</h2>
+              {estado.aviso && <p>{estado.aviso}</p>}
+              {fase === "andando" && <p>Andando… faltam {passos}.</p>}
+              <button className="botao" disabled={fase !== "roleta"}
+                onClick={() => { tocar("clique"); agir({ tipo: "GIRAR" }); }}>
+                {fase === "girando" ? "Girando…" : "Girar a roleta"}
+              </button>
             </div>
           </section>
         </aside>
       </div>
+
+      <AnimatePresence>
+        {fase === "casa" && (
+          <motion.div className="cortina popup-casa-cortina" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-popup-casa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.section className="ficha popup-casa" initial={{ scale: 0.9, y: 16 }} animate={{ scale: 1, y: 0 }}>
+              <h2 id="titulo-popup-casa">{jogador.nome}</h2>
+              <p className="nome-da-casa">{casa.emoji} {casa.texto}</p>
+              {estado.mensagens.length
+                ? estado.mensagens.map((mensagem, i) => <p key={i}>{mensagem}</p>)
+                : <p>Nada aconteceu por aqui.</p>}
+              <button className="botao" autoFocus onClick={() => agir({ tipo: "CONTINUAR" })}>Continuar</button>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {noEnvelope && <Envelope key="envelope" estado={estado} agir={agir} />}

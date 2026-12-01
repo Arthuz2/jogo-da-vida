@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { Estado } from "../jogo/partida";
-import { CASAS } from "../jogo/tabuleiro";
 import { Pino } from "./Pino";
 
 function useColunas(): number {
@@ -20,21 +19,23 @@ export function Tabuleiro({ estado }: { estado: Estado }) {
   const colunas = useColunas();
   return (
     <ol className="tabuleiro" style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))` }}>
-      {CASAS.map((casa, i) => {
+      {estado.casas.map((casa, i) => {
         const linha = Math.floor(i / colunas);
         const passo = i % colunas;
         const volta = linha % 2 === 1;
         const coluna = volta ? colunas - 1 - passo : passo;
-        const direcao = i === CASAS.length - 1 ? "" : passo === colunas - 1 ? "baixo" : volta ? "esquerda" : "direita";
+        const direcao = i === estado.casas.length - 1 ? "" : passo === colunas - 1 ? "baixo" : volta ? "esquerda" : "direita";
         const aqui = estado.jogadores.filter((j) => j.posicao === i);
         const atual = estado.jogadores[estado.vez].posicao === i;
+        const revelada = estado.casasReveladas[i];
         return (
-          <li key={i} className={`casa ${casa.tipo} ${direcao} ${atual ? "atual" : ""}`}
-            style={{ gridColumn: coluna + 1, gridRow: linha + 1 }} title={casa.texto}>
+          <li key={i} className={`casa ${revelada ? casa.tipo : "oculta"} ${direcao} ${atual ? "atual" : ""}`}
+            style={{ gridColumn: coluna + 1, gridRow: linha + 1 }} title={revelada ? casa.texto : "Casa misteriosa"}>
             <div className="selo">
               <span className="numero">{i}</span>
-              <span className="emoji" aria-hidden="true">{casa.emoji}</span>
-              <span className="nome-casa">{casa.curto}</span>
+              {revelada
+                ? <><span className="emoji" aria-hidden="true">{casa.emoji}</span><span className="nome-casa">{casa.curto}</span></>
+                : <span className="emoji interrogação" aria-label="Casa não revelada">?</span>}
             </div>
             <div className="pinos">
               {aqui.map((j) => (

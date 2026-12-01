@@ -5,6 +5,7 @@ import { patrimonio } from "../jogo/jogador";
 import { classificacao, type Estado } from "../jogo/partida";
 import { reais } from "../jogo/regras";
 import { Pino } from "./Pino";
+import { Tabuleiro } from "./Tabuleiro";
 
 export function Placar({ estado, aoSair }: { estado: Estado; aoSair: () => void }) {
   const lista = classificacao(estado);
@@ -32,6 +33,9 @@ export function Placar({ estado, aoSair }: { estado: Estado; aoSair: () => void 
         ))}
       </ol>
       <p>O patrimônio soma o dinheiro, R$ 10.000 por casamento e R$ 5.000 por filho.</p>
+      <section className="mapa-final" aria-label="Mapa completo da partida">
+        <Tabuleiro estado={estado} />
+      </section>
       <button className="botao" onClick={aoSair}>Jogar de novo</button>
     </main>
   );

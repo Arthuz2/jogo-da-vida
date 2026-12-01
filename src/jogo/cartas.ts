@@ -108,6 +108,65 @@ export const CARTAS: Carta[] = [
     aplicar: ({ alvo, x, desempenho }) => ganhar(alvo, x(desempenho)),
   },
   {
+    id: "freela", tipo: "boa", nome: "Trabalho por fora", emoji: "🧑‍💻",
+    texto: "Um bico virou renda fixa: seu salário aumenta R$ 1.000.",
+    aplicar: ({ alvo, x }) => {
+      alvo.salario += x(1000);
+      return `O salário de ${alvo.nome} subiu para ${reais(alvo.salario)}.`;
+    },
+  },
+  {
+    id: "cashback", tipo: "boa", nome: "Cashback inesperado", emoji: "💳",
+    texto: "O banco devolveu R$ 4.000 em compras antigas.",
+    aplicar: ({ alvo, x }) => ganhar(alvo, x(4000)),
+  },
+  {
+    id: "bonus-familiar", tipo: "boa", nome: "Bônus da família", emoji: "👨‍👩‍👧‍👦",
+    texto: "Receba R$ 2.000 por filho. Sem filhos? Ainda ganha R$ 2.000 de carinho.",
+    aplicar: ({ alvo, x }) => ganhar(alvo, x(Math.max(1, alvo.filhos) * 2000)),
+  },
+  {
+    id: "bazar", tipo: "boa", nome: "Bazar beneficente", emoji: "🛍️",
+    texto: "Venda um item repetido por R$ 5.000. Sem item, um vizinho compra sua coleção de canecas por R$ 2.000.",
+    aplicar: ({ alvo, x }) => {
+      if (alvo.itens.length) {
+        alvo.itens.pop();
+        return ganhar(alvo, x(5000));
+      }
+      return ganhar(alvo, x(2000));
+    },
+  },
+  {
+    id: "premio-raspadinha", tipo: "boa", nome: "Raspadinha premiada", emoji: "🎟️",
+    texto: "Você achou uma raspadinha premiada e ganhou R$ 7.000.",
+    aplicar: ({ alvo, x }) => ganhar(alvo, x(7000)),
+  },
+  {
+    id: "conta-de-luz", tipo: "ruim", nome: "Conta de luz assustadora", emoji: "💡",
+    texto: "O ar-condicionado ficou ligado o mês inteiro. Pague R$ 4.000.",
+    aplicar: ({ alvo, x }) => perder(alvo, x(4000)),
+  },
+  {
+    id: "pneu-furado", tipo: "ruim", nome: "Pneu furado", emoji: "🛞",
+    texto: "O estepe também estava murcho. O conserto custou R$ 3.000.",
+    aplicar: ({ alvo, x }) => perder(alvo, x(3000)),
+  },
+  {
+    id: "taxa-bancaria", tipo: "ruim", nome: "Taxa escondida", emoji: "🏦",
+    texto: "O banco encontrou uma tarifa antiga. Pague R$ 2.000.",
+    aplicar: ({ alvo, x }) => perder(alvo, x(2000)),
+  },
+  {
+    id: "conserto-geladeira", tipo: "ruim", nome: "Geladeira pifou", emoji: "🧊",
+    texto: "A assistência cobrou R$ 5.000 pelo conserto.",
+    aplicar: ({ alvo, x }) => perder(alvo, x(5000)),
+  },
+  {
+    id: "vazamento", tipo: "ruim", nome: "Vazamento no banheiro", emoji: "🚿",
+    texto: "A água invadiu a casa. Pague R$ 6.000 ao encanador.",
+    aplicar: ({ alvo, x }) => perder(alvo, x(6000)),
+  },
+  {
     id: "golpe", tipo: "ruim", nome: "Golpe do falso prêmio", emoji: "🎣",
     texto: "“Clique para resgatar.” Você clicou. Perca R$ 8.000.",
     aplicar: ({ alvo, x }) => perder(alvo, x(8000)),

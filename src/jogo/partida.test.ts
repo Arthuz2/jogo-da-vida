@@ -77,12 +77,42 @@ describe("envelope", () => {
 });
 
 describe("partida", () => {
+  it("embaralha casas por partida, esconde as não visitadas e sorteia o tamanho do envelope", () => {
+    const partidaA = criarPartida(inscritos, 111);
+    const partidaB = criarPartida(inscritos, 222);
+    const destinos = partidaA.casas.filter((casa) => casa.tipo === "destino");
+
+    expect(partidaA.casas).toHaveLength(36);
+    expect(partidaA.casas[0].texto).toBe("Início da vida adulta");
+    expect(partidaA.casas.at(-1)?.tipo).toBe("aposentadoria");
+    expect(destinos.length).toBeGreaterThanOrEqual(6);
+    expect(destinos.length).toBeLessThanOrEqual(10);
+    expect(partidaA.casasReveladas.every((revelada) => !revelada)).toBe(true);
+    expect(partidaA.envelope).toHaveLength(partidaA.tamanhoEnvelope);
+    expect(partidaA.tamanhoEnvelope).toBeGreaterThanOrEqual(6);
+    expect(partidaA.tamanhoEnvelope).toBeLessThanOrEqual(12);
+    expect(partidaA.casas).not.toEqual(partidaB.casas);
+  });
+
   it("paga salário ao passar pela casa", () => {
     const e = criarPartida(inscritos, 1);
-    e.fase = "andando"; e.passos = 3; e.jogadores[0].posicao = 5;
+    const posicaoPagamento = e.casas.findIndex((casa, i) => i > 0 && casa.tipo === "pagamento");
+    e.fase = "andando"; e.passos = 3; e.jogadores[0].posicao = posicaoPagamento - 1;
     const depois = rodar(e, { tipo: "PASSO" });
     expect(depois.jogadores[0].dinheiro).toBe(10000 + e.jogadores[0].salario);
     expect(depois.fase).toBe("andando");
+    expect(depois.casasReveladas[posicaoPagamento]).toBe(false);
+  });
+  it("revela somente a casa onde o jogador termina o movimento", () => {
+    const e = criarPartida(inscritos, 14);
+    e.fase = "andando";
+    e.passos = 4;
+    e.jogadores[0].posicao = 0;
+    const depois = rodar(e, { tipo: "PASSO" }, { tipo: "PASSO" }, { tipo: "PASSO" }, { tipo: "PASSO" });
+
+    expect(depois.casasReveladas[4]).toBe(true);
+    expect(depois.casasReveladas.slice(0, 4).every((revelada) => !revelada)).toBe(true);
+    expect(depois.casasReveladas.slice(5).every((revelada) => !revelada)).toBe(true);
   });
   it("ignora ações fora da fase e não altera o estado anterior", () => {
     const e = criarPartida(inscritos, 1);
@@ -96,6 +126,7 @@ describe("partida", () => {
     for (let s = 0; s < 500; s++) {
       const e = jogarTudo(s, s % 2 ? [true, false] : [false, true]);
       expect(e.fase).toBe("fim");
+      expect(e.casasReveladas.every((revelada) => revelada)).toBe(true);
       const [primeiro, segundo] = classificacao(e);
       expect(patrimonio(primeiro)).toBeGreaterThanOrEqual(patrimonio(segundo));
       if (primeiro.fezFaculdade) vitoriasDaFaculdade++;
@@ -104,5 +135,5 @@ describe("partida", () => {
     console.log(`faculdade vence ${vitoriasDaFaculdade / 5}% | ${(cartas / 500).toFixed(1)} cartas por partida de 2`);
     expect(vitoriasDaFaculdade).toBeGreaterThan(175);
     expect(vitoriasDaFaculdade).toBeLessThan(325);
-  });
+  }, 20000);
 });

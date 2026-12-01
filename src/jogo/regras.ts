@@ -7,7 +7,8 @@ export const CUSTO_POR_FILHO = 3000;
 export const BONUS_POR_FILHO = 5000;
 export const BONUS_DE_CASAMENTO = 10000;
 
-export const MAXIMO_DE_CARTAS_DE_CADA_TIPO = 3;
+export const MINIMO_DE_CARTAS_NO_ENVELOPE = 6;
+export const MAXIMO_DE_CARTAS_NO_ENVELOPE = 12;
 export const MAIOR_NUMERO_DA_ROLETA = 6;
 
 export const MINIMO_DE_JOGADORES = 2;
