@@ -1,0 +1,13 @@
+import "@fontsource/alfa-slab-one";
+import "@fontsource-variable/figtree";
+import { MotionConfig } from "motion/react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+import "./estilo.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <MotionConfig reducedMotion="user"><App /></MotionConfig>
+  </StrictMode>,
+);
